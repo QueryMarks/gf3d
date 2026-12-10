@@ -104,7 +104,7 @@ int main(int argc,char *argv[])
     gf3d_vgraphics_init("config/setup.cfg");
     slog("vgraphics initiated");
     
-    particle_system_init(256);
+    //particle_system_init(256);
 
     gf2d_font_init("config/font.cfg");
     slog("font initiated");

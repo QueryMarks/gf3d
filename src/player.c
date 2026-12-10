@@ -178,13 +178,13 @@ int player_think(Entity* self)
 			//spawn particles
 			Particle* party;
 			int i;
-			for (i = 0; i < 10; i++)
+			for (i = 0; i < 1000; i++)
 			{
 				party = particle_new();
 				gfc_vector3d_add(party->position, self->position, gfc_vector3d(gfc_random() - 0.5f, gfc_random() - 0.5f, 0));
-				party->timer = 30;
-				party->accel = gfc_vector3d(0, 0, 0.01);
-				party->velocity = gfc_vector3d((gfc_random()-0.5f)*0.1, (gfc_random() - 0.5f) * 0.1, -0.1);
+				party->timer = 60;
+				party->accel = gfc_vector3d(0, 0, 0.005);
+				party->velocity = gfc_vector3d((gfc_random()-0.5f)*0.2, (gfc_random() - 0.5f) * 0.2, -0.1);
 				party->color = GFC_COLOR_BLUE;
 				party->size = 1;
 			}

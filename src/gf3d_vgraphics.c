@@ -32,6 +32,7 @@
 #include "gf3d_vgraphics.h"
 
 #include "model.h"
+#include "particle.h"
 
 
 typedef struct
@@ -205,6 +206,8 @@ void gf3d_vgraphics_init(const char *config)
     slog("ABOUT TO INITIALIZE MODEL");
     model_system_init(1024);
     slog("model system initiated");
+    particle_system_init(16384);
+    slog("particle system initiated");
     gf2d_sprite_manager_init(1024);
     renderPipe = model_get_pipeline();
 
