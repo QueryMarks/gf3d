@@ -63,22 +63,17 @@ Entity* entity_new()
 		slog("no entity system set up yet");
 		return NULL;
 	}
-	slog("creating entity before for loop");
 	int i;
 	for (i = 0; i < entity_manager.maxEnts; i++) {
-		slog("inside for loop at index %i", i);
 		if (entity_manager.entityList[i]._inuse)continue;
-		slog("setting inuse");
 		entity_manager.entityList[i]._inuse = 1;
 
 		//BOILERPLATE
-		slog("boilerplate");
 		entity_manager.entityList[i].scale = gfc_vector3d(1, 1, 1);
 		entity_manager.entityList[i].colorMod = GFC_COLOR_WHITE;
 		entity_manager.entityList[i].entity_type = "EMPTY_ENTITY";
 		entity_manager.entityList[i].collide = entity_collide;
 		entity_manager.entityList[i].postupdate = entity_postupdate;
-		slog("successfully created entity WOWOWOWOWOW AWESOME!!! 1 1 1 !! !11!");
 		return &entity_manager.entityList[i];
 	}
 	return NULL;

@@ -35,6 +35,8 @@
 
 #include "puzzle.h"
 
+#include "particle.h"
+
 extern int __DEBUG;
 
 static int _done = 0;
@@ -101,6 +103,9 @@ int main(int argc,char *argv[])
 
     gf3d_vgraphics_init("config/setup.cfg");
     slog("vgraphics initiated");
+    
+    particle_system_init(256);
+
     gf2d_font_init("config/font.cfg");
     slog("font initiated");
     gf2d_actor_init(1000);
@@ -160,9 +165,8 @@ int main(int argc,char *argv[])
 
     grate_door_entity_new(gfc_vector3d(6, -3, 4));
 
-
     //commented out because it takes forever to load
-    Entity* awesome_purple_agumon = awesome_purple_agumon_entity_new(gfc_vector3d(70, 10, 1));
+    //Entity* awesome_purple_agumon = awesome_purple_agumon_entity_new(gfc_vector3d(70, 10, 1));
 
 
 
@@ -177,6 +181,10 @@ int main(int argc,char *argv[])
     test_ground_ent2->scale = gfc_vector3d(2, 2, 2);
     */
     
+
+    /////PARTICLES TIME
+
+    //////PARTICLES OVER
 
     GFC_Vector3D cam_pos;
     GFC_Vector3D cam_target = gfc_vector3d(0, 0, 0);
@@ -224,6 +232,10 @@ int main(int argc,char *argv[])
                 entity_system_update();
                 entity_system_postupdate();
                 entity_system_draw();
+
+                particle_system_think();
+                particle_system_update();
+                particle_system_draw();
 
                 if (rpg_battle_get_active())
                 {

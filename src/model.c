@@ -149,7 +149,7 @@ void model_close() {
 
 
 Model* model_new() {
-	slog("MAKING A NEW MODEL!!!!1!!1111");
+	//slog("MAKING A NEW MODEL!!!!1!!1111");
 	int i;
 	for (i = 0; i < model_manager.model_count; i++)
 	{
@@ -158,7 +158,7 @@ Model* model_new() {
 			//found a valid model slot
 			//model_delete(&model_manager.model_list[i]);
 			model_manager.model_list[i]._refCount = 1;
-			slog("found model space at %i", i);
+			//slog("found model space at %i", i);
 			return &model_manager.model_list[i];
 		}
 		//need a different one in case these aren't initialized, i guess?
@@ -166,7 +166,7 @@ Model* model_new() {
 		{ 
 			//model_delete(&model_manager.model_list[i]);
 			model_manager.model_list[i]._refCount = 1;
-			slog("found model space at %i", i);
+			//slog("found model space at %i", i);
 			return &model_manager.model_list[i];
 		}
 		slog("looped, found no model space");
@@ -184,10 +184,10 @@ Model* model_get_by_filename(const char* filename) {
 			continue;
 		}
 
-		slog("comparing these two models: %s, %s", filename, model_manager.model_list[i].fileName);
+		//slog("comparing these two models: %s, %s", filename, model_manager.model_list[i].fileName);
 		if (gfc_strlcmp(filename, model_manager.model_list[i].fileName) == 0)
 		{
-			slog("found the same model, returning it");
+			//slog("found the same model, returning it");
 			return(&model_manager.model_list[i]);
 		}
 
@@ -197,7 +197,7 @@ Model* model_get_by_filename(const char* filename) {
 }
 Model* model_load(const char* filename)
 {
-	slog("loading model %s", filename);
+	//slog("loading model %s", filename);
 	const char* str = NULL;
 	const char* str2 = NULL;
 	SJson* json;
@@ -213,7 +213,7 @@ Model* model_load(const char* filename)
 	//are we already using this model?
 	if (model)
 	{
-		slog("Model already exists with this filename!");
+		//slog("Model already exists with this filename!");
 		model->_refCount++;
 		return model;
 	}
@@ -257,7 +257,7 @@ Model* model_load(const char* filename)
 		}
 		else
 		{
-			slog("texture was loaded yahoooooo");
+			//slog("texture was loaded yahoooooo");
 		}
 	}
 	else

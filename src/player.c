@@ -9,6 +9,7 @@
 #include "gf2d_font.h"
 
 #include "shot.h"
+#include "particle.h"
 
 
 int player_think(Entity* self);
@@ -170,10 +171,25 @@ int player_think(Entity* self)
 			self->velocity.z = 0.08;
 			battler->status = STATUS_FLOAT;
 		}
-		if (gfc_input_command_down("battle_3"))
+		if (gfc_input_command_pressed("battle_3"))
 		{
 			//INTANGIBLE
 			battler->status = STATUS_INTANGIBLE;
+			//spawn particles
+			Particle* party;
+			int i;
+			for (i = 0; i < 10; i++)
+			{
+				party = particle_new();
+				gfc_vector3d_add(party->position, self->position, gfc_vector3d(gfc_random() - 0.5f, gfc_random() - 0.5f, 0));
+				party->timer = 30;
+				party->accel = gfc_vector3d(0, 0, 0.01);
+				party->velocity = gfc_vector3d((gfc_random()-0.5f)*0.1, (gfc_random() - 0.5f) * 0.1, -0.1);
+				party->color = GFC_COLOR_BLUE;
+				party->size = 1;
+			}
+			
+
 		}
 		if (gfc_input_command_pressed("battle_4"))
 		{
