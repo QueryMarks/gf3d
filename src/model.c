@@ -50,7 +50,7 @@ void model_system_init(Uint32 model_count) {
 		gf3d_mesh_get_bind_description(),
 		gf3d_mesh_get_attribute_descriptions(NULL),
 		3, //ask about this one
-		sizeof(ModelUBO),
+		sizeof(TotalUBO),
 		VK_INDEX_TYPE_UINT32
 	);
 
@@ -70,7 +70,7 @@ Pipeline* model_get_pipeline()
 	return model_manager.pipe;
 }
 
-ModelUBO model_get_ubo(GFC_Matrix4 modelMat, GFC_Color colormod)
+TotalUBO model_get_ubo(GFC_Matrix4 modelMat, GFC_Color colormod)
 {
 	ModelUBO ubo = { 0 };
 	GFC_Matrix4 view;
@@ -87,8 +87,16 @@ ModelUBO model_get_ubo(GFC_Matrix4 modelMat, GFC_Color colormod)
 	memcpy(ubo.proj, projection, sizeof(GFC_Matrix4));
 	ubo.color = gfc_color_to_vector4f(colormod);
 
+	TotalUBO total = { 0 };
+	total.modelUBO = ubo;
 
-	return ubo;
+
+	LightUBO light = { 0 };
+	light.color = gfc_color_to_vector4f(GFC_COLOR_WHITE);
+	light.strength = (float)gfc_random_int(5) / 10.0 + 0.5;
+	total.lightUBO = light;
+
+	return total;
 
 }
 void gf3d_model_queue_render(Model* model, GFC_Matrix4 mat, GFC_Color colormod)
@@ -98,7 +106,7 @@ void gf3d_model_queue_render(Model* model, GFC_Matrix4 mat, GFC_Color colormod)
 		slog("model missing from model queue render");
 		return;
 	}
-	ModelUBO ubo = model_get_ubo(mat, colormod);
+	TotalUBO ubo = model_get_ubo(mat, colormod);
 	//slog("texture for model being rendered is %s", model->texture->filename);
 	gf3d_mesh_queue_render(model->mesh, model_manager.pipe, &ubo, model->texture);
 }

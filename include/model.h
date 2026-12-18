@@ -23,11 +23,20 @@ typedef struct
 	GFC_Matrix4		view;
 	GFC_Matrix4		proj;
 	GFC_Vector4D	color;
-	float			_pad[12]; //padding to get this to the right size, to fix memory misalignment?
 }ModelUBO;
 
+typedef struct
+{
+	GFC_Vector4D    color; // no alpha
+	float		strength;
+}LightUBO;
 
 
+typedef struct {
+	ModelUBO modelUBO;
+	LightUBO lightUBO;
+	float			_pad[71]; //have to pad in the final ubo or it doesn't freaking work
+}TotalUBO;
 
 void model_system_init(Uint32 modelCount);
 

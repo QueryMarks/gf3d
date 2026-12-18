@@ -55,6 +55,7 @@ void gf3d_mesh_init(Uint32 mesh_max) {
     mesh_manager.attributeDescriptions[2].offset = offsetof(Vertex, texel);
 
 
+
     mesh_manager.bindingDescription.binding = 0;
     mesh_manager.bindingDescription.stride = sizeof(Vertex);
     mesh_manager.bindingDescription.inputRate = VK_VERTEX_INPUT_RATE_VERTEX;
