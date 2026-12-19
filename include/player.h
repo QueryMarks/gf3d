@@ -4,7 +4,7 @@
 #include "entity.h"
 
 Entity* player_spawn(GFC_Vector3D position);
-
+Entity* get_player();
 
 
 #endif

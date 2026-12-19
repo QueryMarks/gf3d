@@ -3,6 +3,7 @@
 #include "gf3d_vgraphics.h"
 #include "gf3d_swapchain.h"
 #include "model.h"
+#include "player.h"
 
 //Add model manager here
 typedef struct
@@ -93,9 +94,24 @@ TotalUBO model_get_ubo(GFC_Matrix4 modelMat, GFC_Color colormod)
 
 	LightUBO light = { 0 };
 	light.color = gfc_color_to_vector4f(GFC_COLOR_WHITE);
-	light.strength = (float)gfc_random_int(5) / 10.0 + 0.5;
-	total.lightUBO = light;
+	light.strength = 0.3;//(float)gfc_random_int(5) / 10.0 + 0.5;
+	light.position = gfc_vector4d(0, -2, 3, 0);
+	Entity* player = get_player();
+	if (player != NULL) {
 
+		//slog("player's position is %f, %f, %f", player->position.x, player->position.y, player->position.z);
+		light.position.x += player->position.x;
+
+		light.position.y += player->position.y;
+
+		light.position.z += player->position.z;
+
+	}
+	else
+	{
+		slog("no player found for lighting model");
+	}
+	total.lightUBO = light;
 	return total;
 
 }

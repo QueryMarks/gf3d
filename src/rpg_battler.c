@@ -3,6 +3,7 @@
 #include "gfc_input.h"
 #include "gf2d_font.h"
 #include "math.h"
+#include "audio.h"
 
 
 typedef struct {
@@ -203,10 +204,12 @@ void attack(RPG_Battler* self) {
 	if (self->is_player)
 	{
 		opponent = rpg_battle_get_enemy();
+		audio_sfx_play("audio/ATTACK.wav");
 	}
 	else
 	{
 		opponent = rpg_battle_get_player();
+		audio_sfx_play("audio/ATTACK_ENEMY.wav");
 	}
 	if (opponent != NULL)
 	{

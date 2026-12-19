@@ -26,6 +26,7 @@ Entity* wood_door_entity_new(GFC_Vector3D position)
 	self->collider = collider;
 
 	self->collide = door_collide;
+	self->entity_type = "door";
 	
 	return self;
 }
@@ -43,6 +44,7 @@ Entity* grate_door_entity_new(GFC_Vector3D position)
 	Collider* collider = collider_new(box, true, self);
 	collider_reposition(collider);
 	self->collider = collider;
+	self->entity_type = "grate_door";
 
 	return self;
 }
@@ -63,6 +65,7 @@ Entity* awesome_purple_agumon_entity_new(GFC_Vector3D position)
 	self->collider = collider;
 	self->data = gfc_allocate_array(sizeof(Uint16), 1);
 	self->colorMod = gfc_color(0.8, 0, 0.8, 1);
+	self->entity_type = "awesome_purple_agumon";
 
 	return self;
 }
@@ -116,4 +119,47 @@ int awesome_purple_agumon_collide(Entity* self, void* other) {
 		}
 	}
 	return 0;
+}
+
+Entity* make_platform(GFC_Vector3D position, GFC_Vector3D scale)
+{
+	Entity* test_ground_ent = entity_new();
+	test_ground_ent->position = position;
+	test_ground_ent->solid = 1;
+	test_ground_ent->model = model_load("models/cube.model");
+	GFC_Box ground_box = gfc_box(0, 0, 0, 2, 2, 2);
+	//GFC_Vector3D ground_scale = gfc_vector3d(40, 40, 1);
+	test_ground_ent->scale = scale;
+	//test_ground_ent->rotation.z = 1;
+	//test_ground_ent->rotation.y = 1;
+
+	GFC_Vector3D ground_box_scaled_vector = gfc_vector3d_multiply(gfc_vector3d(ground_box.w, ground_box.h, ground_box.d), scale);
+	GFC_Box ground_box_scaled = gfc_box(
+		ground_box.x,
+		ground_box.y,
+		ground_box.z,
+		ground_box_scaled_vector.x,
+		ground_box_scaled_vector.y,
+		ground_box_scaled_vector.z);
+
+	Collider* ground_collider = collider_new(ground_box_scaled, false, test_ground_ent);
+	test_ground_ent->collider = ground_collider;
+	ground_collider->entity = test_ground_ent;
+	collider_reposition(test_ground_ent->collider);
+	ground_collider = test_ground_ent->collider;
+	return test_ground_ent;
+}
+
+Entity* make_small_platform(GFC_Vector3D position)
+{
+	Entity* plat = make_platform(position, gfc_vector3d(5, 5, 1));
+	plat->entity_type = "small_platform";
+	return plat;
+}
+
+Entity* make_big_platform(GFC_Vector3D position)
+{
+	Entity* plat = make_platform(position, gfc_vector3d(20, 20, 1));
+	plat->entity_type = "big_platform";
+	return plat;
 }

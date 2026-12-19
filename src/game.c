@@ -37,6 +37,9 @@
 
 #include "particle.h"
 
+#include "audio.h"
+#include "level.h"
+
 extern int __DEBUG;
 
 static int _done = 0;
@@ -51,34 +54,226 @@ void exitGame()
     _done = 1;
 }
 
-void make_platform(GFC_Vector3D position, GFC_Vector3D scale)
+
+void game_start_level() {
+
+    int load = 1;
+    
+
+
+    make_platform(
+        gfc_vector3d(0, 0, -1),
+        gfc_vector3d(40, 40, 1)
+    );
+
+    make_platform(
+        gfc_vector3d(70, 5, -1),
+        gfc_vector3d(20, 20, 1)
+    );
+
+
+    
+    //test enemy
+
+    if (load == 1)
+    {
+        level_load("maps/saved_level.json");
+    }
+    else
+    {
+        player_spawn(gfc_vector3d(0, 0, 5));
+        Entity* test_enemy = enemy_entity_new(gfc_vector3d(5, 5, 1));
+
+
+        enemy_entity_new(gfc_vector3d(10, 20, 1));
+
+        enemy_entity_new(gfc_vector3d(-20, -20, 1));
+
+        enemy_entity_new(gfc_vector3d(90, -30, 1));
+        enemy_entity_new(gfc_vector3d(100, 40, 1));
+
+        Entity* door = wood_door_entity_new(gfc_vector3d(-5, -3, 4));
+        wood_door_entity_new(gfc_vector3d(-11, -3, 4));
+
+        grate_door_entity_new(gfc_vector3d(6, -3, 4));
+    }
+    
+    
+}
+void game_run_level()
 {
-    Entity* test_ground_ent = entity_new();
-    test_ground_ent->position = position;
-    test_ground_ent->solid = 1;
-    test_ground_ent->model = model_load("models/cube.model");
-    GFC_Box ground_box = gfc_box(0, 0, 0, 2, 2, 2);
-    //GFC_Vector3D ground_scale = gfc_vector3d(40, 40, 1);
-    test_ground_ent->scale = scale;
-    //test_ground_ent->rotation.z = 1;
-    //test_ground_ent->rotation.y = 1;
+    GFC_Matrix4 mat;
+    GFC_Matrix4* view;
+    view = gf3d_vgraphics_get_view_matrix();
+    GFC_Vector3D offset = { 0,-15,0 };
+    Entity* player = get_player();
+    GFC_Vector3D cam_pos;
+    GFC_Vector3D cam_target = gfc_vector3d(0, 0, 0);
+    if (rpg_battle_get_active())
+    {
+        cam_target = gfc_vector3d(player->position.x + 2, player->position.y + 2, player->position.z);
+        gfc_vector3d_add(cam_pos, player->position, gfc_vector3d(0, -7, 3));
+    }
+    else
+    {
+        cam_target = player->position;
+        gfc_vector3d_add(cam_pos, player->position, gfc_vector3d(0, -20, 10));
+    }
 
-    GFC_Vector3D ground_box_scaled_vector = gfc_vector3d_multiply(gfc_vector3d(ground_box.w, ground_box.h, ground_box.d), scale);
-    GFC_Box ground_box_scaled = gfc_box(
-        ground_box.x,
-        ground_box.y,
-        ground_box.z,
-        ground_box_scaled_vector.x,
-        ground_box_scaled_vector.y,
-        ground_box_scaled_vector.z);
+    gfc_matrix4_view(*view, cam_pos, cam_target, gfc_vector3d(0, 0, 1));
+    //slog("at window stuff");
+    window_manager_think_all();
+    //slog("after window think");
+    window_manager_update_all();
+    //slog("after window update");
+    window_manager_draw_all();
+    //slog("after window draw");
+    collider_manager_check_collisions();
+    entity_system_think();
+    entity_system_update();
+    entity_system_postupdate();
+    entity_system_draw();
 
-    Collider* ground_collider = collider_new(ground_box_scaled, false, test_ground_ent);
-    test_ground_ent->collider = ground_collider;
-    ground_collider->entity = test_ground_ent;
-    collider_reposition(test_ground_ent->collider);
-    ground_collider = test_ground_ent->collider;
+    particle_system_think();
+    particle_system_update();
+    particle_system_draw();
+
+    if (rpg_battle_get_active())
+    {
+        rpg_battle_think();
+        rpg_battle_update();
+        rpg_battle_draw();
+    }
+
+
+    //gf2d_font_draw_line_tag("ALT+F4 to exit",FT_H1,GFC_COLOR_WHITE, gfc_vector2d(10,10));
+
+
+
+    //gf2d_font_draw_line_tag("SO COOL", FT_H1, GFC_COLOR_WHITE, gfc_vector2d(10, 200));
 }
 
+void game_edit_level() {
+    GFC_Matrix4 mat;
+    GFC_Matrix4* view;
+    view = gf3d_vgraphics_get_view_matrix();
+    GFC_Vector3D offset = { 0,-15,0 };
+    Entity* player = get_player();
+    GFC_Vector3D cam_pos;
+    GFC_Vector3D cam_target = gfc_vector3d(0, 0, 0);
+    cam_target = player->position;
+    gfc_vector3d_add(cam_pos, player->position, gfc_vector3d(0, -20, 10));
+
+    gfc_matrix4_view(*view, cam_pos, cam_target, gfc_vector3d(0, 0, 1));
+    //slog("at window stuff");
+    window_manager_think_all();
+    //slog("after window think");
+    window_manager_update_all();
+    //slog("after window update");
+    window_manager_draw_all();
+    //slog("after window draw");
+    //collider_manager_check_collisions();
+
+    entity_system_postupdate();
+    entity_system_draw();
+
+    //player/cursor movement
+    GFC_Vector3D move = { 0 };
+    if (gfc_input_command_down("item_up"))
+    {
+        //slog("moving up");
+        move.y = 1;
+    }
+    if (gfc_input_command_down("item_down"))
+    {
+        move.y = -1;
+    }
+    if (gfc_input_command_down("item_left"))
+    {
+        move.x = -1;
+    }
+    if (gfc_input_command_down("item_right"))
+    {
+        move.x = 1;
+    }
+    if (gfc_input_command_down("item_rise"))
+    {
+        move.z = 1;
+    }
+    if (gfc_input_command_down("item_descend"))
+    {
+        move.z = -1;
+    }
+
+    if ((move.x != 0) || (move.y != 0) || (move.z != 0))
+    {
+        //slog("setting velocity");
+        gfc_vector3d_normalize(&move);
+        gfc_vector3d_scale(move, move, 0.3);
+        player->position.x += move.x;
+        player->position.y += move.y;
+        player->position.z += move.z;
+        //ROTATION
+        if ((move.x != 0) || (move.y != 0))
+        {
+
+            player->rotation.z = atan2(move.x, -move.y);
+        }
+    }
+
+    particle_system_think();
+    particle_system_update();
+    particle_system_draw();
+
+
+    //place objects
+    if (gfc_input_command_pressed("battle_1"))
+    {
+        make_small_platform(player->position);
+    }
+    else if (gfc_input_command_pressed("battle_2"))
+    {
+        make_big_platform(player->position);
+    }
+    else if (gfc_input_command_pressed("battle_3"))
+    {
+        enemy_entity_new(player->position);
+    }
+    else if (gfc_input_command_pressed("battle_4"))
+    {
+        wood_door_entity_new(player->position);
+    }
+    else if (gfc_input_command_pressed("battle_5"))
+    {
+        grate_door_entity_new(player->position);
+    }
+    else if (gfc_input_command_pressed("battle_6"))
+    {
+        awesome_purple_agumon_entity_new(player->position);
+    }
+    else if (gfc_input_command_pressed("no"))
+    {
+        Collider* playerCol = (Collider*)player->collider;
+        GFC_Box myBox = box_reposition(playerCol->box, player->position);
+        Collider* otherCollider = get_first_collider_at_area(myBox);
+        if (otherCollider != NULL)
+        {
+            entity_free(otherCollider->entity);
+        }
+    }
+    
+
+    //gf2d_font_draw_line_tag("ALT+F4 to exit",FT_H1,GFC_COLOR_WHITE, gfc_vector2d(10,10));
+
+    //save level
+    if (gfc_input_command_pressed("test_level_save"))
+    {
+        //	slog("saving level1");
+        level_save();
+    }
+
+    //gf2d_font_draw_line_tag("SO COOL", FT_H1, GFC_COLOR_WHITE, gfc_vector2d(10, 200));
+}
 
 int main(int argc,char *argv[])
 {
@@ -90,6 +285,8 @@ int main(int argc,char *argv[])
     GFC_Matrix4 mat;
     GFC_Matrix4* view;
     GFC_Vector3D offset = { 0,-15,0 };
+
+    int editing = 0;
     //initializtion    
     parse_arguments(argc,argv);
     init_logger("gf3d.log",0);
@@ -121,7 +318,7 @@ int main(int argc,char *argv[])
     //game init
 
     gfc_matrix4_identity(mat);
-    view = gf3d_vgraphics_get_view_matrix();
+    
     slog("got gf3d matrix");
 
     srand(SDL_GetTicks());
@@ -131,39 +328,7 @@ int main(int argc,char *argv[])
     window_manager_init(128);
 
     
-    //agumon_ent->model = model_load("models/dino/dino.model");
-    //agumon_ent->rotation.z = 90;
-    
-    agumon_ent = player_spawn(gfc_vector3d(0, 0, 0));
-    agumon_ent->colorMod = GFC_COLOR_MAGENTA;
 
-    make_platform(
-        gfc_vector3d(0, 0, -1),
-        gfc_vector3d(40, 40, 1)
-    );
-
-    make_platform(
-        gfc_vector3d(70, 5, -1),
-        gfc_vector3d(20, 20, 1)
-    );
-
-
-    
-    //test enemy
-    Entity* test_enemy = enemy_entity_new(gfc_vector3d(5,5,1));
- 
-
-    enemy_entity_new(gfc_vector3d(10, 20, 1));
-
-    enemy_entity_new(gfc_vector3d(-20, -20, 1));
-
-    enemy_entity_new(gfc_vector3d(90, -30, 1));
-    enemy_entity_new(gfc_vector3d(100, 40, 1));
-
-    Entity* door = wood_door_entity_new(gfc_vector3d(-5, -3, 4));
-    wood_door_entity_new(gfc_vector3d(-11, -3, 4));
-
-    grate_door_entity_new(gfc_vector3d(6, -3, 4));
 
     //commented out because it takes forever to load
     //Entity* awesome_purple_agumon = awesome_purple_agumon_entity_new(gfc_vector3d(70, 10, 1));
@@ -186,17 +351,24 @@ int main(int argc,char *argv[])
 
     //////PARTICLES OVER
 
-    GFC_Vector3D cam_pos;
-    GFC_Vector3D cam_target = gfc_vector3d(0, 0, 0);
+    
     slog("making a new awesome window");
     //Window *window = window_new();
     //Element* window_text = text_new(window, gfc_vector2d(0, 0), gfc_vector2d(500, 300), "text");
-    
+    audio_init();
+
+
+    audio_music_play("audio/crypteque.mp3");
+
+    game_start_level();
+    agumon_ent = get_player();
+
     slog("game loop about to start");
     
     // main game loop    
     while(!_done)
     {
+        
         //slog("we are in game loop");
         gfc_input_update();
         gf2d_mouse_update();
@@ -205,51 +377,28 @@ int main(int argc,char *argv[])
         //camera updaes
         //slog("right before graphics render start");
         gf3d_vgraphics_render_start();
-        //slog("after graphics render start");
-                //2D draws
-                //gf2d_sprite_draw_image(bg,gfc_vector2d(0,0));
-                if (rpg_battle_get_active())
-                {
-                    cam_target = gfc_vector3d(agumon_ent->position.x + 2, agumon_ent->position.y + 2, agumon_ent->position.z);
-                    gfc_vector3d_add(cam_pos, agumon_ent->position, gfc_vector3d(0, -7, 3));
-                }
-                else
-                {
-                    cam_target = agumon_ent->position;
-                    gfc_vector3d_add(cam_pos, agumon_ent->position, gfc_vector3d(0, -20, 10));
-                }
-                
-                gfc_matrix4_view(*view, cam_pos, cam_target, gfc_vector3d(0, 0, 1));
-                //slog("at window stuff");
-                window_manager_think_all();
-                //slog("after window think");
-                window_manager_update_all();
-                //slog("after window update");
-                window_manager_draw_all();
-                //slog("after window draw");
-                collider_manager_check_collisions();
-                entity_system_think();
-                entity_system_update();
-                entity_system_postupdate();
-                entity_system_draw();
+        
+        if (gfc_input_command_pressed("edit"))
+        {
+            if (editing == 0)
+            {
+                editing = 1;
+            }
+            else
+            {
+                editing = 0;
+            }
+        }
 
-                particle_system_think();
-                particle_system_update();
-                particle_system_draw();
-
-                if (rpg_battle_get_active())
-                {
-                    rpg_battle_think();
-                    rpg_battle_update();
-                    rpg_battle_draw();
-                }
+        if (editing == 0)
+        {
+            game_run_level();
+        }
+        else
+        {
+            game_edit_level();
+        }
                 
-
-                //gf2d_font_draw_line_tag("ALT+F4 to exit",FT_H1,GFC_COLOR_WHITE, gfc_vector2d(10,10));
-                
-                
-
-                //gf2d_font_draw_line_tag("SO COOL", FT_H1, GFC_COLOR_WHITE, gfc_vector2d(10, 200));
         gf3d_vgraphics_render_end();
 
 

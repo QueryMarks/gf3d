@@ -39,6 +39,8 @@ Entity* enemy_entity_new(GFC_Vector3D position)
 	battler->attack = enemy_attack;
 	battler->turn = enemy_turn;
 	self->rpg_battler = battler;
+
+	self->entity_type = "enemy";
 	
 	return self;
 }

@@ -173,3 +173,38 @@ void entity_free(Entity *ent) {
 	
 	memset(ent, 0, sizeof(Entity));
 };
+
+SJson* entityJson(const char* type, GFC_Vector3D pos)
+{
+	SJson* entity_json = sj_object_new();
+	SJson* entity = sj_new_str(type);
+	SJson* pos_x = sj_new_float(pos.x);
+	SJson* pos_y = sj_new_float(pos.y);
+	SJson* pos_z = sj_new_float(pos.z);
+
+
+	sj_object_insert(entity_json, "entity", entity);
+	sj_object_insert(entity_json, "pos_x", pos_x);
+	sj_object_insert(entity_json, "pos_y", pos_y);
+	sj_object_insert(entity_json, "pos_z", pos_z);
+	return entity_json;
+};
+
+SJson* entities_for_json() {
+	if (!entity_manager.entityList)
+	{
+		slog("entity system has not been initialized!");
+		return NULL;
+	}
+	SJson* entities = sj_array_new();
+	for (int i = 0; i < entity_manager.maxEnts; i++) {
+		if (entity_manager.entityList[i]._inuse != 1)continue;
+		if (//strcmp(entity_manager.entityList[i].entity_type, "player") == 0
+			strcmp(entity_manager.entityList[i].entity_type, "shot") == 0
+			|| strcmp(entity_manager.entityList[i].entity_type, "EMPTY_ENTITY") == 0)continue;
+		
+		SJson* entity_json = entityJson(entity_manager.entityList[i].entity_type, entity_manager.entityList[i].position);
+		sj_array_append(entities, entity_json);
+	}
+	return entities;
+}

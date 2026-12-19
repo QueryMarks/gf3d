@@ -3,6 +3,8 @@
 #include "shot.h"
 
 #include "rpg_battler.h"
+#include "particle.h"
+#include "audio.h"
 
 float shot_speed = 0.5;
 
@@ -103,6 +105,19 @@ int shot_collide(Entity* self, void* collider)
 			if (other_battler != NULL)
 			{
 				other_battler->status = STATUS_CREMATE;
+				int i;
+				Particle* party;
+				for (i = 0; i < 20; i++)
+				{
+					party = particle_new();
+					gfc_vector3d_add(party->position, other->entity->position, gfc_vector3d(gfc_random() - 0.5f, gfc_random() - 0.5f, 0));
+					party->timer = 120;
+					party->accel = gfc_vector3d(0, 0, -0.001);
+					party->velocity = gfc_vector3d((gfc_random() - 0.5f) * 0.2, (gfc_random() - 0.5f) * 0.2, 0.1);
+					party->color = GFC_COLOR_RED;
+					party->size = 1;
+				}
+				audio_sfx_play("audio/CREMATE.wav");
 			}
 		}
 		else if (shot_data->type == SHOT_MIRROR)

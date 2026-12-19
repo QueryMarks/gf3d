@@ -10,6 +10,8 @@
 
 #include "shot.h"
 #include "particle.h"
+#include "audio.h"
+#include "level.h"
 
 
 int player_think(Entity* self);
@@ -20,6 +22,7 @@ int player_draw(Entity* self);
 int player_turn(RPG_Battler* self);
 int player_attack(RPG_Battler* self);
 
+static Entity* player = { 0 };
 
 GFC_Vector3D player_check_move(Entity* self, GFC_Vector3D move_position);
 
@@ -59,10 +62,15 @@ Entity* player_spawn(GFC_Vector3D position)
 	self->rpg_battler = battler;
 	slog("created battler");
 
+	self->entity_type = "player";
+	player = self;
 
 	return self;
 }
 
+Entity* get_player(){
+	return player;
+}
 
 int player_think(Entity* self)
 {
@@ -207,6 +215,8 @@ int player_think(Entity* self)
 			battler->hp = battler->max_hp;
 			battler->status = STATUS_NONE;
 		}
+
+
 		int grounded = 1;
 		//gravity
 		if (grounded == 1) //
@@ -441,6 +451,8 @@ GFC_Vector3D player_check_move(Entity* self, GFC_Vector3D move_position) {
 //custom behavior here
 int player_turn(RPG_Battler* self) {
 	RPG_Battler* enemy = rpg_battle_get_enemy();
+	Particle* party;
+	int i;
 	switch (self->action_choice)
 	{
 		case 0:
@@ -448,15 +460,43 @@ int player_turn(RPG_Battler* self) {
 			break;
 		case 1:
 			enemy->status = STATUS_CREMATE;
+			//spawn particles
+			for (i = 0; i < 20; i++)
+			{
+				party = particle_new();
+				gfc_vector3d_add(party->position, enemy->entity->position, gfc_vector3d(gfc_random() - 0.5f, gfc_random() - 0.5f, 0));
+				party->timer = 120;
+				party->accel = gfc_vector3d(0, 0, -0.001);
+				party->velocity = gfc_vector3d((gfc_random() - 0.5f) * 0.2, (gfc_random() - 0.5f) * 0.2, 0.1);
+				party->color = GFC_COLOR_RED;
+				party->size = 1;
+			}
+			audio_sfx_play("audio/CREMATE.wav");
 			slog("%s was cremated! Fire damage every turn!", enemy->name);
 			break;
 		case 2:
 			self->status = STATUS_FLOAT;
+
+			audio_sfx_play("audio/FLOAT.wav");
 			slog("%s began floating! DEF went up from the high ground!", self->name);
 			break;
 		case 3:
-			slog("%s went intangible! Immune to regular attacks.", self->name);
 			self->status = STATUS_INTANGIBLE;
+
+			//spawn particles
+			for (i = 0; i < 1000; i++)
+			{
+				party = particle_new();
+				gfc_vector3d_add(party->position, self->entity->position, gfc_vector3d(gfc_random() - 0.5f, gfc_random() - 0.5f, 0));
+				party->timer = 60;
+				party->accel = gfc_vector3d(0, 0, 0.005);
+				party->velocity = gfc_vector3d((gfc_random() - 0.5f) * 0.2, (gfc_random() - 0.5f) * 0.2, -0.1);
+				party->color = GFC_COLOR_BLUE;
+				party->size = 1;
+			}
+			slog("%s went intangible! Immune to regular attacks.", self->name);
+
+
 			break;
 			
 		case 4:

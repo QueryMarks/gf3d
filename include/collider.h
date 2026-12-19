@@ -44,6 +44,8 @@ GFC_Box collider_manager_check_solid_collisions(GFC_Box box);
 void collider_reposition(Collider* self);
 GFC_Box box_reposition(GFC_Box box, GFC_Vector3D position);
 
+Collider* get_first_collider_at_area(GFC_Box box);
+
 GFC_Vector3D box_get_center(GFC_Box my_box);
 
 #endif

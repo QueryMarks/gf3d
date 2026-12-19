@@ -28,14 +28,16 @@ typedef struct
 typedef struct
 {
 	GFC_Vector4D    color; // no alpha
-	float		strength;
+	GFC_Vector4D    position;
+	float		    strength;
+
 }LightUBO;
 
 
 typedef struct {
 	ModelUBO modelUBO;
 	LightUBO lightUBO;
-	float			_pad[71]; //have to pad in the final ubo or it doesn't freaking work
+	float			_pad[67]; //have to pad in the final ubo or it doesn't freaking work
 }TotalUBO;
 
 void model_system_init(Uint32 modelCount);

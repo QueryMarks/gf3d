@@ -80,4 +80,6 @@ void entity_system_draw();
 
 //default draw behavior
 void entity_draw(Entity* ent);
+
+SJson* entities_for_json();
 #endif

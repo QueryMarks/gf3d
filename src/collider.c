@@ -149,6 +149,27 @@ GFC_Box collider_manager_check_solid_collisions(GFC_Box box) {
 	return (gfc_box(0, 0, 0, 0, 0, 0));
 }
 
+
+Collider* get_first_collider_at_area(GFC_Box box)
+{
+	//Collider *collider = collider_new(rect, true, NULL);
+	for (int i = 0; i < colliderManagerDynamic.colliderMax; i++) {
+		if (colliderManagerDynamic.colliderList[i]._inuse != 1)continue;
+		if (gfc_box_overlap_excl(box, colliderManagerDynamic.colliderList[i].box)) {
+			//slog("collided with solid box");
+			return &colliderManagerDynamic.colliderList[i];
+		}
+	}
+	for (int i = 0; i < colliderManagerStatic.colliderMax; i++) {
+		if (colliderManagerStatic.colliderList[i]._inuse != 1)continue;
+		if (gfc_box_overlap_excl(box, colliderManagerStatic.colliderList[i].box)) {
+			//slog("collided with static box");
+			return &colliderManagerStatic.colliderList[i];
+		}
+	}
+	return NULL;
+}
+
 //returns a shiny new collider for all the world to see. almost identical to last semester
 Collider* collider_new(GFC_Box box, Bool isDynamic, Entity* entity) {
 	//if the collider is dynamic do the appropriate stuff for that

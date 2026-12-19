@@ -1,88 +1,123 @@
+#include "simple_logger.h"
+
+
+#include "simple_json_object.h"
+
+#include "entity.h"
+#include "player.h"
+#include "enemy.h"
+#include "puzzle.h"
+
 #include "level.h"
-#include "gf3d_obj_load.h"
 
+//simplifying this a lot. level is just a collection of entities at positions, including the ground
 
-Uint8 level_line_test(Level* level, GFC_Edge3D edge, GFC_Vector3D *contact)
+void level_save()
 {
-	MeshPrimitive* prim;
-	GFC_Triangle3D t;
-	int i, c;
+	slog("saving level");
+	SJson* json = sj_object_new();
+	SJson* ljson = sj_object_new();
 
-	GFC_Vector3D out = { -1 };
-	if ((!level)||(!level->terrain)||(!level->terrain->mesh)) return -1;
 
-	c = gfc_list_count(level->terrain->mesh->primitives);
-	for (i = 0; i < c; i++)
+	SJson* entities = entities_for_json();
+	sj_object_insert(ljson, "entities", entities);
+
+
+	sj_object_insert(json, "level", ljson);
+	sj_save(json, "maps/saved_level.json");
+
+	sj_object_free(json);
+}
+
+
+Level* level_load(const char* filename)
+{
+	Level* level = NULL;
+	if (!filename)
 	{
-		prim = gfc_list_nth(level->terrain->mesh->primitives, i);
-		if (!prim)continue;
-		if (!prim->objData)continue;
-		for (int j = 0; j < prim->faceCount; j++) {
-			t.a = prim->objData->faceVertices[prim->objData->outFace->verts[0]].vertex;
-			t.b = prim->objData->faceVertices[prim->objData->outFace->verts[1]].vertex;
-			t.c = prim->objData->faceVertices[prim->objData->outFace->verts[2]].vertex;
-			if (gfc_triangle_edge_test(edge, t, &out))
-			{
-				if (contact)*contact = out;
-				return 1;
-			}
-		}
+		slog("level filename not found!");
+		return NULL;
 	}
-	return 0;
+	SJson* json = sj_load(filename);
+	SJson* ljson;
+	level = level_new();
+	if (!level) {
+		slog("failed to create space for a new world for file %s", filename);
+		sj_free(json);
+		return NULL;
+	}
+	ljson = sj_object_get_value(json, "level");
 
+	SJson* entities = sj_object_get_value(ljson, "entities");
+	for (int i = 0; i < sj_array_get_count(entities); i++)
+	{
+		SJson* entity = sj_array_get_nth(entities, i);
+		float* entity_position_x = malloc(sizeof(float));
+		float* entity_position_y = malloc(sizeof(float));
+		float* entity_position_z = malloc(sizeof(float));
+		const char* entity_name = malloc(sizeof(char[50]));
+		sj_object_get_value_as_float(entity, "pos_x", entity_position_x);
+		sj_object_get_value_as_float(entity, "pos_y", entity_position_y);
+		sj_object_get_value_as_float(entity, "pos_z", entity_position_z);
+		GFC_Vector3D position = gfc_vector3d(
+			*entity_position_x, 
+			*entity_position_y, 
+			*entity_position_z
+		);
+		entity_name = sj_object_get_value_as_string(entity, "entity");
 
-
+		if (strcmp(entity_name, "player") == 0)
+		{
+			player_spawn(position);
+		}
+		else if (strcmp(entity_name, "enemy") == 0)
+		{
+			enemy_entity_new(position);
+		}
+		else if (strcmp(entity_name, "small_platform") == 0)
+		{
+			make_small_platform(position);
+		}
+		else if (strcmp(entity_name, "big_platform") == 0)
+		{
+			make_big_platform(position);
+		}
+		else if (strcmp(entity_name, "door") == 0)
+		{
+			wood_door_entity_new(position);
+		}
+		else if (strcmp(entity_name, "grate_door") == 0)
+		{
+			grate_door_entity_new(position);
+		}
+		else if (strcmp(entity_name, "awesome_purple_agumon") == 0)
+		{
+			awesome_purple_agumon_entity_new(position);
+		}
+		free(entity_position_x);
+		free(entity_position_y);
+		free(entity_position_z);
+	}
 	
+	if (!get_player() || get_player()->_inuse != 1)
+	{
+		player_spawn(gfc_vector3d(0, 0, 10));
+	}
+	
+	sj_free(json);
+	return level;
 }
 
 Level* level_new()
 {
 	Level* level;
 	level = gfc_allocate_array(sizeof(Level), 1);
-	//gfc_matrix4_identity(level->terrainMatrix);    ????
-
 	return level;
-}
-
-Level* level_load(const char* filename) {
-	SJson* json;
-	SJson* data;
-	const char* str;
-	Level* level;
-	level = level_new();
-	json = sj_load(filename);
-	data = sj_object_get_value(json, "level");
-
-	if (!data)return NULL;
-
-	str = sj_object_get_value(json, "sky");
-	if (str) {
-		level->sky = model_load(str);
-		if (level->sky)gfc_line_cpy(level->skyFile, str);
-	}
-	str = sj_object_get_value(json, "terrain");
-	if (str) {
-		level->terrain = model_load(str);
-		if (level->terrain)gfc_line_cpy(level->terrainFile, str);
-	}
-
-
-	level->bounds = gfc_box_from_config(sj_object_get_value(json, "bounds"));
-	level = level_new();
-
-	str = sj_object_get_value(data, "music");
-	if (str) {
-		//level->backgroundMusic = gfc_sound_load_music(str);
-		if (level->terrain)gfc_line_cpy(level->musicFile, str);
-	}
-
 }
 
 void level_free(Level* level)
 {
-	if (!level)return;
-	model_free(level->sky);
-	model_free(level->terrain);
-	Mix_HaltMusic();
-	//Mix_FreeMusic(level->backgroundMusic);
+	free(level);
 }
+
+//god i hope this is everything

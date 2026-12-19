@@ -9,16 +9,19 @@
 
 typedef struct
 {
-	Model* sky;
-	GFC_TextLine skyFile;
-	Model* terrain;
-	GFC_TextLine terrainFile;
-	GFC_Box bounds;
-	GFC_TextLine musicFile;
-	//Mix_Music backgroundMusic;
-
+	GFC_Vector3D playerSpawn;
 
 }Level;
+
+Level* level_test_new();
+
+Level* level_load(const char* filename);
+
+Level* level_new();
+
+void level_save();
+void level_free(Level* level);
+//don't need level draw, models draw themselves
 
 
 #endif
