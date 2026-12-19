@@ -155,7 +155,7 @@ Collider* get_first_collider_at_area(GFC_Box box)
 	//Collider *collider = collider_new(rect, true, NULL);
 	for (int i = 0; i < colliderManagerDynamic.colliderMax; i++) {
 		if (colliderManagerDynamic.colliderList[i]._inuse != 1)continue;
-		if (colliderManagerStatic.colliderList[i].entity->entity_type == "player")continue;
+		if (strcmp(colliderManagerDynamic.colliderList[i].entity->entity_type,"player")==0)continue;
 		if (gfc_box_overlap_excl(box, colliderManagerDynamic.colliderList[i].box)) {
 			//slog("collided with solid box");
 			return &colliderManagerDynamic.colliderList[i];
@@ -163,7 +163,7 @@ Collider* get_first_collider_at_area(GFC_Box box)
 	}
 	for (int i = 0; i < colliderManagerStatic.colliderMax; i++) {
 		if (colliderManagerStatic.colliderList[i]._inuse != 1)continue;
-		if (colliderManagerStatic.colliderList[i].entity->entity_type == "player")continue;
+		if (strcmp(colliderManagerStatic.colliderList[i].entity->entity_type, "player") == 0)continue;
 		if (gfc_box_overlap_excl(box, colliderManagerStatic.colliderList[i].box)) {
 			//slog("collided with static box");
 			return &colliderManagerStatic.colliderList[i];

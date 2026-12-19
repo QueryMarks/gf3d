@@ -63,15 +63,7 @@ void game_start_level() {
     
 
 
-    make_platform(
-        gfc_vector3d(0, 0, -1),
-        gfc_vector3d(40, 40, 1)
-    );
 
-    make_platform(
-        gfc_vector3d(70, 5, -1),
-        gfc_vector3d(20, 20, 1)
-    );
 
 
     
@@ -83,6 +75,15 @@ void game_start_level() {
     }
     else
     {
+        make_platform(
+            gfc_vector3d(0, 0, -1),
+            gfc_vector3d(40, 40, 1)
+        );
+
+        make_platform(
+            gfc_vector3d(70, 5, -1),
+            gfc_vector3d(20, 20, 1)
+        );
         player_spawn(gfc_vector3d(0, 0, 5));
         Entity* test_enemy = enemy_entity_new(gfc_vector3d(5, 5, 1));
 
@@ -365,9 +366,9 @@ int main(int argc,char *argv[])
     //Window *window = window_new();
     //Element* window_text = text_new(window, gfc_vector2d(0, 0), gfc_vector2d(500, 300), "text");
     audio_init();
+    audio_music_play("audio/shop.mp3");
 
-
-    audio_music_play("audio/crypteque.mp3");
+    
 
     
 
@@ -399,10 +400,12 @@ int main(int argc,char *argv[])
                 if (editing == 0)
                 {
                     editing = 1;
+                    audio_music_play("audio/local_forecast.mp3");
                 }
                 else
                 {
                     editing = 0;
+                    audio_music_play("audio/shademan.mp3");
                 }
             }
 
@@ -424,11 +427,14 @@ int main(int argc,char *argv[])
             entity_close();
             main_menu = 1;
             player_die = 0;
+            audio_music_play("audio/shop.mp3");
         }
         if (gfc_input_command_pressed("action") && (main_menu == 1)) {
             main_menu = 0;
             entity_init(256);
+            audio_music_play("audio/shademan.mp3");
             game_start_level();
+            
         }
 
         gf2d_mouse_draw();

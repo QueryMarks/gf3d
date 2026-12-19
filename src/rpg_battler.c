@@ -85,6 +85,7 @@ void rpg_battle_start(RPG_Battler* player, RPG_Battler* enemy)
 	{
 		return;
 	}
+	audio_music_play("audio/crypteque.mp3");
 	rpg_battle_manager.active = 1;
 	rpg_battle_manager.player = player;
 	player->entity->battling = 1;
@@ -115,6 +116,7 @@ void rpg_battle_end()
 		rpg_battle_manager.enemy->entity->removeme = 1;
 		rpg_battle_manager.enemy->entity->battling = 0;
 		rpg_battle_manager.enemy = NULL;
+		audio_music_play("audio/shademan.mp3");
 	}
 }
 
