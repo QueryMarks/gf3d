@@ -102,7 +102,7 @@ void rpg_battle_end()
 	if (rpg_battle_manager.player->hp <= 0)
 	{
 		slog("Player has DIED.");
-		exit(0);
+	
 		slog_sync();
 	}
 	else

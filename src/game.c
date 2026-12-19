@@ -49,6 +49,8 @@ static float fps = 0;
 void parse_arguments(int argc,char *argv[]);
 void game_frame_delay();
 
+static int player_die = 0;
+
 void exitGame()
 {
     _done = 1;
@@ -143,6 +145,13 @@ void game_run_level()
         rpg_battle_think();
         rpg_battle_update();
         rpg_battle_draw();
+        RPG_Battler* battler = (RPG_Battler*)player->rpg_battler;
+        if (battler->hp <= 0)
+        {
+            player_die = 1;
+            rpg_battle_set_active(0);
+        }
+        
     }
 
 
@@ -287,6 +296,7 @@ int main(int argc,char *argv[])
     GFC_Vector3D offset = { 0,-15,0 };
 
     int editing = 0;
+    int main_menu = 1;
     //initializtion    
     parse_arguments(argc,argv);
     init_logger("gf3d.log",0);
@@ -307,7 +317,6 @@ int main(int argc,char *argv[])
     slog("font initiated");
     gf2d_actor_init(1000);
     slog("actor initiated");
-    entity_init(256);
 
     collider_manager_init(1024);
 
@@ -360,8 +369,7 @@ int main(int argc,char *argv[])
 
     audio_music_play("audio/crypteque.mp3");
 
-    game_start_level();
-    agumon_ent = get_player();
+    
 
     slog("game loop about to start");
     
@@ -377,30 +385,51 @@ int main(int argc,char *argv[])
         //camera updaes
         //slog("right before graphics render start");
         gf3d_vgraphics_render_start();
-        
-        if (gfc_input_command_pressed("edit"))
+        if (main_menu == 1)
         {
-            if (editing == 0)
-            {
-                editing = 1;
-            }
-            else
-            {
-                editing = 0;
-            }
-        }
-
-        if (editing == 0)
-        {
-            game_run_level();
+            char buffer[64];
+            sprintf(buffer, "PRESS Z TO PLAY THE VIDEO GAME");
+            gf2d_font_draw_line_tag(buffer, FT_H1, GFC_COLOR_MAGENTA, gfc_vector2d(50, 50));
+            
         }
         else
         {
-            game_edit_level();
+            if (gfc_input_command_pressed("edit"))
+            {
+                if (editing == 0)
+                {
+                    editing = 1;
+                }
+                else
+                {
+                    editing = 0;
+                }
+            }
+
+            if (editing == 0)
+            {
+                game_run_level();
+            }
+            else
+            {
+                game_edit_level();
+            }
+        
         }
+        
                 
         gf3d_vgraphics_render_end();
-
+        if ((gfc_input_command_pressed("cancel") || player_die > 0) && (main_menu == 0))
+        {
+            entity_close();
+            main_menu = 1;
+            player_die = 0;
+        }
+        if (gfc_input_command_pressed("action") && (main_menu == 1)) {
+            main_menu = 0;
+            entity_init(256);
+            game_start_level();
+        }
 
         gf2d_mouse_draw();
         if (gfc_input_command_down("exit"))_done = 1; // exit condition

@@ -170,7 +170,7 @@ void entity_free(Entity *ent) {
 	{
 		collider_free(ent->collider);
 	}
-	
+	ent->battling = 0;
 	memset(ent, 0, sizeof(Entity));
 };
 
